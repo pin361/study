@@ -12,4 +12,8 @@ export class Store<T> {
   add(key: string, item: T): void {
     this.items.set(key, item);
   }
+
+  remove(key: string): void {
+    this.items.delete(key);
+  }
 }
