@@ -1,4 +1,2 @@
-// import './observable.js';
-// import './operator';
-// import './operator/map';
-import './operator/basic';
+// import './operator/basic';
+import './test.ts';
