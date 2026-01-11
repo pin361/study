@@ -1,7 +1,6 @@
 import { Injectable } from "@angular/core";
 import { IItemModel, TItems } from "../model";
-
-const GUTTER = 2;
+import { ITEM_GUTTER } from "../consts";
 
 @Injectable({ providedIn: 'root' })
 export class ItemCalculatorService {
@@ -30,7 +29,7 @@ export class ItemCalculatorService {
         const prevY = item.prev?.position.y;
 
         if(prevY === currentY) {
-          const newX = prevItem.position.x + prevItem.width + GUTTER;
+          const newX = prevItem.position.x + prevItem.width + ITEM_GUTTER;
 
           if(newX !== item.position.x) {
               item.position.x = newX;
@@ -46,6 +45,12 @@ export class ItemCalculatorService {
     return updatedKeys;
   }
 
+  collapseItem(item: IItemModel): Set<string> {
+    item.width = -ITEM_GUTTER;
+
+    return this.shiftNextItems(item);
+  }
+
   shiftNextItems(prev: IItemModel): Set<string> {
     const updatedKeys = new Set<string>();
 
@@ -53,7 +58,7 @@ export class ItemCalculatorService {
       let next = prev.next;
 
       const prevY = prev.position.y;
-      const newX = prev.position.x + prev.width + GUTTER;
+      const newX = prev.position.x + prev.width + ITEM_GUTTER;
 
       const nextX = next.position.x;
 
@@ -70,8 +75,8 @@ export class ItemCalculatorService {
   }
 
   private updateItemPosition(target: IItemModel, relativeItem: IItemModel): boolean {
-    const newX = target.position.x + relativeItem.width + GUTTER;
-    const newY = target.position.y + relativeItem.height + GUTTER;
+    const newX = target.position.x + relativeItem.width + ITEM_GUTTER;
+    const newY = target.position.y + relativeItem.height + ITEM_GUTTER;
 
     if(newX + target.width < this.windowWidth) {
       target.position.x = newX;
@@ -80,7 +85,7 @@ export class ItemCalculatorService {
     }
 
     if(newY + target.height < this.windowHeight) {
-      target.position.x = GUTTER;
+      target.position.x = ITEM_GUTTER;
       target.position.y = newY;
 
       return true;

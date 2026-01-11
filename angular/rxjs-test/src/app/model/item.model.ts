@@ -1,4 +1,4 @@
-import { IListItem } from "../utils/store/list";
+import { IListItem } from "../utils/store";
 
 export type TItems = Map<string, IItemModel>;
 
@@ -12,5 +12,4 @@ export interface IItemModel extends IListItem<IItemModel> {
   width: number;
   height: number;
   selected?: boolean;
-  deleted?: boolean;
 }

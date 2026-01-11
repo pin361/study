@@ -1,0 +1,18 @@
+$defaultColor: violet;
+$hoveredColor: #d7e4e2;
+
+.item {
+  cursor: col-resize;
+  border-radius: 8px;
+
+  background-color: $defaultColor;
+
+  &:hover {
+    background-color: $hoveredColor;
+  }
+
+  > .content {
+    margin: 4px;
+    cursor: pointer;
+  }
+}

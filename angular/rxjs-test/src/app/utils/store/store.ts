@@ -16,4 +16,12 @@ export class Store<T> {
   remove(key: string): void {
     this.items.delete(key);
   }
+
+  size(): number {
+    return this.items.size;
+  }
+
+  clear(): void {
+    this.items.clear();
+  }
 }

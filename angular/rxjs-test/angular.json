@@ -3,7 +3,7 @@
   "version": 1,
   "newProjectRoot": "projects",
   "projects": {
-    "ng-testing": {
+    "rxjs-test": {
       "projectType": "application",
       "schematics": {
         "@schematics/angular:component": {
@@ -58,13 +58,26 @@
           "builder": "@angular/build:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "ng-testing:build:production"
+              "buildTarget": "rxjs-test:build:production"
             },
             "development": {
-              "buildTarget": "ng-testing:build:development"
+              "buildTarget": "rxjs-test:build:development"
             }
           },
           "defaultConfiguration": "development"
+        },
+        "test": {
+          "builder": "@angular/build:karma",
+          "options": {
+            "tsConfig": "tsconfig.spec.json",
+            "inlineStyleLanguage": "scss",
+            "assets": [
+              {
+                "glob": "**/*",
+                "input": "public"
+              }
+            ]
+          }
         },
         "extract-i18n": {
           "builder": "@angular/build:extract-i18n"

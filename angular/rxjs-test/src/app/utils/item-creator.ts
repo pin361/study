@@ -8,7 +8,6 @@ export class ItemCreator {
       position: { ...DEFAULT_ITEM_POSITION },
       width: DEFAULT_ITEM_SIZE,
       height: DEFAULT_ITEM_SIZE,
-      deleted: false,
     }
   }
 }

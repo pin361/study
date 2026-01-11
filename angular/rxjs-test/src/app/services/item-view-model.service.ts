@@ -1,9 +1,10 @@
 import { Injectable } from "@angular/core";
 import { IItemUIModel } from "../model/ui.model";
 import { Store } from "../utils/store";
-import { ReplaySubject, Subject } from "rxjs";
+import { Observable, ReplaySubject, Subject } from "rxjs";
 import { ItemModelService } from "./item-model.service";
 import { UIUtils } from "../utils/ui/createStyleModel";
+import { IItemModel } from "../model";
 
 @Injectable({ providedIn: 'root' })
 export class ItemViewModelService {
@@ -17,7 +18,7 @@ export class ItemViewModelService {
 
     if(item) {
       const viewModel = UIUtils.createItemUIModel(item);
-      this.getViewModel$(key).next(viewModel);
+      this.createViewModel$(key).next(viewModel);
     }
   }
 
@@ -27,11 +28,25 @@ export class ItemViewModelService {
     });
   }
 
+  removeItems(keys: string[]): void {
+    keys.forEach((key: string) => {
+      const viewModel$ = this.store.get(key);
+
+      viewModel$?.unsubscribe();
+
+      this.store.remove(key);
+    })
+
+    this.itemStoreService.getItems().forEach((item: IItemModel) => {
+      this.updateItem(item.key);
+    })
+  }
+
   getItems(): Map<string, ReplaySubject<IItemUIModel>> {
     return this.store.getItems();
   }
 
-  private getViewModel$(key: string): ReplaySubject<IItemUIModel> {
+  private createViewModel$(key: string): ReplaySubject<IItemUIModel> {
     let viewModel = this.store.get(key);
 
     if(!viewModel) {

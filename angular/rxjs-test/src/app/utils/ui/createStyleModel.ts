@@ -1,4 +1,4 @@
-import { DEFAULT_COLOR, DEFAULT_ITEM_VIEW_MODEL, SELECTED_COLOR } from "../../consts/ui.consts";
+import { HIDDEN_ITEM_VIEW_MODEL, SELECTED_COLOR } from "../../consts/ui.consts";
 import { IItemModel } from "../../model";
 import { IItemUIModel, THtmlColor } from "../../model/ui.model";
 
@@ -15,10 +15,10 @@ export class UIUtils {
         height: `${model.height}px`,
         backgroundColor: this.getItemColor(model.selected),
       },
-    } : DEFAULT_ITEM_VIEW_MODEL;
+    } : HIDDEN_ITEM_VIEW_MODEL;
   }
 
-  private static getItemColor(selected?: boolean): THtmlColor {
-    return selected ? SELECTED_COLOR : DEFAULT_COLOR;
+  private static getItemColor(selected?: boolean): THtmlColor | undefined {
+    return selected ? SELECTED_COLOR : undefined;
   }
 }

@@ -8,6 +8,6 @@ export class ItemStoreService {
   readonly items$: Observable<TItems> = this.itemsSub.asObservable();
 
   updateItems(items: TItems): void {
-    this.itemsSub.next(items)
+    this.itemsSub.next(items);
   }
 }

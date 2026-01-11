@@ -1,12 +1,12 @@
 import { Injectable } from "@angular/core";
 import { ItemModelService } from "./item-model.service";
-import { Observable, Subject } from "rxjs";
 import { ItemCreator } from "../utils/item-creator";
 import { ItemCalculatorService } from "./item-calculator.service";
 import { ItemViewModelService } from "./item-view-model.service";
 import { TItemProperty } from "../model/ui.model";
-import { TItems } from "../model";
 import { ItemStoreService } from "./item-store.service";
+import { IItemModel } from "../model";
+import { DEFAULT_ITEM_WIDTH } from "../consts";
 
 @Injectable({ providedIn: 'root' })
 export class ItemActionService {
@@ -18,25 +18,57 @@ export class ItemActionService {
   ) {
   }
 
-  addDefaultItem(): void {
-    const defaultItem = ItemCreator.createDefaultItem();
+  addItem(): void {
+    const itemModel = ItemCreator.createDefaultItem();
 
-    this.itemCalculatorService.freePositioning(defaultItem, this.itemModelService.getItems());
+    this.itemCalculatorService.freePositioning(itemModel, this.itemModelService.getItems());
 
     // TODO extract
-    const key = this.itemModelService.add(defaultItem);
+    const key = this.itemModelService.add(itemModel);
     this.itemViewModelService.updateItem(key);
 
     this.itemStoreService.updateItems(this.itemModelService.getItems());
   }
 
-  toggleRemove(key: string): void {
-    this.itemModelService.toggleRemove(key);
+  removeItem(key: string): void {
+    this.itemModelService.remove(key);
+
+    this.itemViewModelService.removeItems([key]);
+  }
+
+  removeSelected(): void {
+    const keys = this.itemModelService.removeSelected();
+
+    this.itemViewModelService.removeItems(keys);
   }
 
   toggleSelection(key: string): void {
     this.itemModelService.toggleSelection(key);
     this.itemViewModelService.updateItem(key);
+  }
+
+  incWidth(key: string, delta: number, maxWidth = DEFAULT_ITEM_WIDTH): void {
+    const item = this.itemModelService.get(key);
+
+    if(!item) return;
+
+    const newWidth = item.width + delta;
+
+    if(newWidth <= maxWidth) {
+      this.setWidth(key, newWidth);
+    }
+  }
+
+  decWidth(key: string, delta: number, minWidth = 0): void {
+    const item = this.itemModelService.get(key);
+
+    if(!item) return;
+
+    const newWidth = item.width - delta;
+
+    if(newWidth >= minWidth) {
+      this.setWidth(key, newWidth);
+    }
   }
 
   setWidth(key: string, width: number): void {
@@ -51,16 +83,10 @@ export class ItemActionService {
     const item = this.itemModelService.get(key);
 
     if(item) {
-      const items = this.itemModelService.getItems();
-      const keys2update = [key];
-
-      if(currentWidth < width) {
-        this.itemCalculatorService.freePositioning(item, items);
-      } else {
-        keys2update.push(
-          ...this.itemCalculatorService.shiftNextItems(item)
-        );
-      }
+      const keys2update = [
+        key,
+        ...this.itemCalculatorService.shiftNextItems(item)
+      ];
 
       this.itemViewModelService.updateItems(keys2update);
     }

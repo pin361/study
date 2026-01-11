@@ -11,7 +11,7 @@ export interface IItemStyleModel {
   top: string;
   width: string;
   height: string;
-  backgroundColor: string;
+  backgroundColor?: string;
 }
 
 export type TItemProperty = 'width' | 'height';
