@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <style>
+        .cred-table {
+            width: 100%;
+        }
+
+        .date-marker {
+            background-color: rgb(123, 190, 221);
+        }
+
+        .head-cell {
+            text-align: left;
+        }
+
+        .active-debt {
+            background-color: rgb(247, 68, 68);
+        }
+    </style>
+    <script src="./data.js">
+    </script>
+    <script>
+        const CreditMarkerModule = (function() {
+            const CLASS_NAMES = {
+                paymentCell: 'payment-cell',
+                paymentDate: 'payment-date',
+                currentPayment: 'date-marker',
+            }
+
+            const CreditMarkerUtils = {
+                findRow: (cellNode) => {
+                    let result = cellNode;
+
+                    while(result.tagName !== 'TR') {
+                        result = result.parentNode;
+                    };
+
+                    return result;
+                },
+                getCurrentPaymentDateName: () => {
+                    const currentDate = new Date();
+                    const currentMonthName = currentDate.toLocaleString('ru-RU', { month: 'long' });
+
+                    return `${currentMonthName}${currentDate.getFullYear()}`.toLowerCase();
+                }
+            }
+
+            return {
+                markCreditRow: () => {
+                    var cells = document.getElementsByClassName(CLASS_NAMES.paymentDate);
+                    var paymentDateNameName = CreditMarkerUtils.getCurrentPaymentDateName();
+
+                    for (var i = 0; i < cells.length; i++) {
+                        const cell = cells[i];
+                        const { textContent } = cell;
+
+                        const target = textContent.trim().replaceAll(/\s/g, '').toLowerCase();
+
+                        if (paymentDateNameName === target) {
+                            CreditMarkerUtils.findRow(cell)?.classList.add(CLASS_NAMES.currentPayment);
+                            
+                            break;
+                        }
+                    }
+                }
+            };
+        })();
+
+        document.addEventListener('DOMContentLoaded', () => {
+            CreditMarkerModule.markCreditRow();
+        });
+    </script>
+</head>
+
+<body>
+    <table class="cred-table">
+        <thead>
+            <th class="head-cell">
+                <div>Дата</div>
+            </th>
+            <th class="head-cell">
+                <div>Остаток, ₽</div>
+            </th>
+            <th class="head-cell">
+                <div>Проценты, ₽</div>
+            </th>
+            <th class="head-cell">
+                <div>Погашено, ₽</div>
+            </th class="head-cell">
+            <th class="head-cell">
+                <div>Платеж, ₽</div>
+            </th>
+            <th class="head-cell">
+                <div>Оплачено, ₽</div>
+            </th>
+            <th class="head-cell">
+                <div>Долг, ₽</div>
+            </th>
+        </thead>
+        <tr>
+            <td>
+                <div>
+                    <div class='payment-date'>август 2021</div>
+                    <div class="payment-cell">1 платёж</div>
+                </div>
+            </td>
+            <td>1 974 848,33</td>
+            <td>18 333,33</td>
+            <td>25 151,67</td>
+            <td>43 485</td>
+            <td>45 000</td>
+        </tr>
+        <tr>
+            <td>
+                <div>
+                    <div class='payment-date'>сентябрь 2021</div>
+                    <div class="payment-cell">2 платёж</div>
+                </div>
+            </td>
+            <td>1 949 466,11</td>
+            <td>18 102,78</td>
+            <td>25 382,22</td>
+            <td>43 485</td>
+            <td>45 000</td>
+        </tr>
+        <tr>
+            <td>
+                <div>
+                    <div class='payment-date'>октябрь 2021</div>
+                    <div class="payment-cell">3 платёж</div>
+                </div>
+            </td>
+            <td>1 923 851,22</td>
+            <td>17 870,11</td>
+            <td>25 614,89</td>
+            <td>43 485</td>
+            <td>45 000</td>
+        </tr>
+        <tr>
+            <td>
+                <div>
+                    <div class='payment-date'>ноябрь 2021</div>
+                    <div class="payment-cell">4 платёж</div>
+                </div>
+            </td>
+            <td>1 898 001,52</td>
+            <td>17 635,30</td>
+            <td>25 849,70</td>
+            <td>43 485</td>
+            <td>45 000</td>
+        </tr>
+        <tr>
+            <td>
+                <div>
+                    <div class='payment-date'>декабрь 2021</div>
+                    <div class="payment-cell">5 платёж</div>
+                </div>
+            </td>
+            <td>1 871 914,87</td>
+            <td>17 398,35</td>
+            <td>26 086,65</td>
+            <td>43 485</td>
+            <td>45 000</td>
+        </tr>
+        <tr>
+            <td>
+                <div>
+                    <div class='payment-date'>январь 2022</div>
+                    <div class="payment-cell">6 платёж</div>
+                </div>
+            </td>
+            <td>1 845 589,09</td>
+            <td>17 159,22</td>
+            <td>26 325,78</td>
+            <td>43 485</td>
+            <td>45 000</td>
+        </tr>
+        <tr>
+            <td>
+                <div>
+                    <div class='payment-date'>февраль 2022</div>
+                    <div class="payment-cell">7 платёж</div>
+                </div>
+            </td>
+            <td>1 819 021,99</td>
+            <td>16 917,90</td>
+            <td>26 567,10</td>
+            <td>43 485</td>
+            <td>45 000</td>
+        </tr>
+        <tr>
+            <td>
+                <div>
+                    <div class='payment-date'>март 2022</div>
+                    <div class="payment-cell">8 платёж</div>
+                </div>
+            </td>
+            <td>1 792 211,36</td>
+            <td>16 674,37</td>
+            <td>26 810,63</td>
+            <td>43 485</td>
+            <td>45 000</td>
+        </tr>
+        <tr>
+            <td>
+                <div>
+                    <div class='payment-date'>апрель 2022</div>
+                    <div class="payment-cell">9 платёж</div>
+                </div>
+            </td>
+            <td>1 765 154,96</td>
+            <td>16 428,60</td>
+            <td>27 056,40</td>
+            <td>43 485</td>
+            <td>45 000</td>
+        </tr>
+        <tr>
+            <td>
+                <div>
+                    <div class='payment-date'>май 2022</div>
+                    <div class="payment-cell">10 платёж</div>
+                </div>
+            </td>
+            <td>1 737 850,55</td>
+            <td>16 180,59</td>
+            <td>27 304,41</td>
+            <td>43 485</td>
+            <td>45 000</td>
+        </tr>
+        <tr>
+            <td>
+                <div>
+                    <div class='payment-date'>июнь 2022</div>
+                    <div class="payment-cell">11 платёж</div>
+                </div>
+            </td>
+            <td>1 710 295,85</td>
+            <td>15 930,30</td>
+            <td>27 554,70</td>
+            <td>43 485</td>
+            <td>45 000</td>
+        </tr>
+        <tr>
+            <td>
+                <div>
+                    <div class='payment-date'>июль 2022</div>
+                    <div class="payment-cell">12 платёж</div>
+                </div>
+            </td>
+            <td>1 682 488,56</td>
+            <td>15 677,71</td>
+            <td>27 807,29</td>
+            <td>43 485</td>
+            <td>45 000</td>
+        </tr>
+        <tr>
+            <td>
+                <div>
+                    <div class='payment-date'>август 2022</div>
+                    <div class="payment-cell">13 платёж</div>
+                </div>
+            </td>
+            <td>1 654 426,37</td>
+            <td>15 422,81</td>
+            <td>28 062,19</td>
+            <td>43 485</td>
+            <td>45 000</td>
+        </tr>
+        <tr>
+            <td>
+                <div>
+                    <div class='payment-date'>сентябрь 2022</div>
+                    <div class="payment-cell">14 платёж</div>
+                </div>
+            </td>
+            <td>1 626 106,95</td>
+            <td>15 165,58</td>
+            <td>28 319,42</td>
+            <td>43 485</td>
+            <td>45 000</td>
+        </tr>
+        <tr>
+            <td>
+                <div>
+                    <div class='payment-date'>октябрь 2022</div>
+                    <div class="payment-cell">15 платёж</div>
+                </div>
+            </td>
+            <td>1 597 527,93</td>
+            <td>14 905,98</td>
+            <td>28 579,02</td>
+            <td>43 485</td>
+            <td>45 000</td>
+        </tr>
+        <tr>
+            <td>
+                <div>
+                    <div class='payment-date'>ноябрь 2022</div>
+                    <div class="payment-cell">16 платёж</div>
+                </div>
+            </td>
+            <td>1 568 686,94</td>
+            <td>14 644,01</td>
+            <td>28 840,99</td>
+            <td>43 485</td>
+            <td>45 000</td>
+        </tr>
+        <tr>
+            <td>
+                <div>
+                    <div class='payment-date'>декабрь 2022</div>
+                    <div class="payment-cell">17 платёж</div>
+                </div>
+            </td>
+            <td>1 539 581,57</td>
+            <td>14 379,63</td>
+            <td>29 105,37</td>
+            <td>43 485</td>
+            <td>45 000</td>
+        </tr>
+        <tr>
+            <td>
+                <div>
+                    <div class='payment-date'>январь 2023</div>
+                    <div class="payment-cell">18 платёж</div>
+                </div>
+            </td>
+            <td>1 510 209,40</td>
+            <td>14 112,83</td>
+            <td>29 372,17</td>
+            <td>43 485</td>
+            <td>45 000</td>
+        </tr>
+        <tr>
+            <td>
+                <div>
+                    <div class='payment-date'>февраль 2023</div>
+                    <div class="payment-cell">19 платёж</div>
+                </div>
+            </td>
+            <td>1 480 567,99</td>
+            <td>13 843,59</td>
+            <td>29 641,41</td>
+            <td>43 485</td>
+            <td>45 000</td>
+        </tr>
+        <tr>
+            <td>
+                <div>
+                    <div class='payment-date'>март 2023</div>
+                    <div class="payment-cell">20 платёж</div>
+                </div>
+            </td>
+            <td>1 450 654,86</td>
+            <td>13 571,87</td>
+            <td>29 913,13</td>
+            <td>43 485</td>
+            <td>45 000</td>
+        </tr>
+        <tr>
+            <td>
+                <div>
+                    <div class='payment-date'>апрель 2023</div>
+                    <div class="payment-cell">21 платёж</div>
+                </div>
+            </td>
+            <td>1 420 467,53</td>
+            <td>13 297,67</td>
+            <td>30 187,33</td>
+            <td>43 485</td>
+            <td>45 000</td>
+        </tr>
+        <tr>
+            <td>
+                <div>
+                    <div class='payment-date'>май 2023</div>
+                    <div class="payment-cell">22 платёж</div>
+                </div>
+            </td>
+            <td>1 390 003,48</td>
+            <td>13 020,95</td>
+            <td>30 464,05</td>
+            <td>43 485</td>
+            <td>45 000</td>
+        </tr>
+        <tr>
+            <td>
+                <div>
+                    <div class='payment-date'>июнь 2023</div>
+                    <div class="payment-cell">23 платёж</div>
+                </div>
+            </td>
+            <td>1 359 260,18</td>
+            <td>12 741,70</td>
+            <td>30 743,30</td>
+            <td>43 485</td>
+            <td>45 000</td>
+        </tr>
+        <tr>
+            <td>
+                <div>
+                    <div class='payment-date'>июль 2023</div>
+                    <div class="payment-cell">24 платёж</div>
+                </div>
+            </td>
+            <td>1 328 235,06</td>
+            <td>12 459,88</td>
+            <td>31 025,12</td>
+            <td>43 485</td>
+            <td>45 000</td>
+        </tr>
+        <tr>
+            <td>
+                <div>
+                    <div class='payment-date'>август 2023</div>
+                    <div class="payment-cell">25 платёж</div>
+                </div>
+            </td>
+            <td>1 296 925,55</td>
+            <td>12 175,49</td>
+            <td>31 309,51</td>
+            <td>43 485</td>
+            <td>45 000</td>
+        </tr>
+        <tr>
+            <td>
+                <div>
+                    <div class='payment-date'>сентябрь 2023</div>
+                    <div class="payment-cell">26 платёж</div>
+                </div>
+            </td>
+            <td>1 265 329,03</td>
+            <td>11 888,48</td>
+            <td>31 596,52</td>
+            <td>43 485</td>
+            <td>45 000</td>
+        </tr>
+        <tr>
+            <td>
+                <div>
+                    <div class='payment-date'>октябрь 2023</div>
+                    <div class="payment-cell">27 платёж</div>
+                </div>
+            </td>
+            <td>1 233 442,88</td>
+            <td>11 598,85</td>
+            <td>31 886,15</td>
+            <td>43 485</td>
+            <td>45 000</td>
+        </tr>
+        <tr>
+            <td>
+                <div>
+                    <div class='payment-date'>ноябрь 2023</div>
+                    <div class="payment-cell">28 платёж</div>
+                </div>
+            </td>
+            <td>1 201 264,44</td>
+            <td>11 306,56</td>
+            <td>32 178,44</td>
+            <td>43 485</td>
+            <td>45 000</td>
+        </tr>
+        <tr>
+            <td>
+                <div>
+                    <div class='payment-date'>декабрь 2023</div>
+                    <div class="payment-cell">29 платёж</div>
+                </div>
+            </td>
+            <td>1 168 791,03</td>
+            <td>11 011,59</td>
+            <td>32 473,41</td>
+            <td>43 485</td>
+            <td>45 000</td>
+        </tr>
+        <tr>
+            <td>
+                <div>
+                    <div class='payment-date'>январь 2024</div>
+                    <div class="payment-cell">30 платёж</div>
+                </div>
+            </td>
+            <td>1 136 019,95</td>
+            <td>10 713,92</td>
+            <td>32 771,08</td>
+            <td>43 485</td>
+            <td>45 000</td>
+        </tr>
+        <tr>
+            <td>
+                <div>
+                    <div class='payment-date'>февраль 2024</div>
+                    <div class="payment-cell">31 платёж</div>
+                </div>
+            </td>
+            <td>1 102 948,47</td>
+            <td>10 413,52</td>
+            <td>33 071,48</td>
+            <td>43 485</td>
+            <td>45 000</td>
+        </tr>
+        <tr>
+            <td>
+                <div>
+                    <div class='payment-date'>март 2024</div>
+                    <div class="payment-cell">32 платёж</div>
+                </div>
+            </td>
+            <td>1 069 573,83</td>
+            <td>10 110,36</td>
+            <td>33 374,64</td>
+            <td>43 485</td>
+            <td>45 000</td>
+        </tr>
+        <tr>
+            <td>
+                <div>
+                    <div class='payment-date'>апрель 2024</div>
+                    <div class="payment-cell">33 платёж</div>
+                </div>
+            </td>
+            <td>1 035 893,26</td>
+            <td>9804,43</td>
+            <td>33 680,57</td>
+            <td>43 485</td>
+            <td>45 000</td>
+        </tr>
+        <tr>
+            <td>
+                <div>
+                    <div class='payment-date'>май 2024</div>
+                    <div class="payment-cell">34 платёж</div>
+                </div>
+            </td>
+            <td>1 001 903,95</td>
+            <td>9495,69</td>
+            <td>33 989,31</td>
+            <td>43 485</td>
+            <td>45 000</td>
+        </tr>
+        <tr>
+            <td>
+                <div>
+                    <div class='payment-date'>июнь 2024</div>
+                    <div class="payment-cell">35 платёж</div>
+                </div>
+            </td>
+            <td>967 603,07</td>
+            <td>9184,12</td>
+            <td>34 300,88</td>
+            <td>43 485</td>
+            <td>45 000</td>
+        </tr>
+        <tr>
+            <td>
+                <div>
+                    <div class='payment-date'>июль 2024</div>
+                    <div class="payment-cell">36 платёж</div>
+                </div>
+            </td>
+            <td>932 987,76</td>
+            <td>8869,69</td>
+            <td>34 615,31</td>
+            <td>43 485</td>
+            <td>45 000</td>
+        </tr>
+        <tr>
+            <td>
+                <div>
+                    <div class='payment-date'>август 2024</div>
+                    <div class="payment-cell">37 платёж</div>
+                </div>
+            </td>
+            <td>898 055,15</td>
+            <td>8552,39</td>
+            <td>34 932,61</td>
+            <td>43 485</td>
+            <td>45 000</td>
+        </tr>
+        <tr>
+            <td>
+                <div>
+                    <div class='payment-date'>сентябрь 2024</div>
+                    <div class="payment-cell">38 платёж</div>
+                </div>
+            </td>
+            <td>862 802,32</td>
+            <td>8232,17</td>
+            <td>35 252,83</td>
+            <td>43 485</td>
+            <td>45 000</td>
+        </tr>
+        <tr>
+            <td>
+                <div>
+                    <div class='payment-date'>октябрь 2024</div>
+                    <div class="payment-cell">39 платёж</div>
+                </div>
+            </td>
+            <td>827 226,34</td>
+            <td>7909,02</td>
+            <td>35 575,98</td>
+            <td>43 485</td>
+            <td>45 000</td>
+        </tr>
+        <tr>
+            <td>
+                <div>
+                    <div class='payment-date'>ноябрь 2024</div>
+                    <div class="payment-cell">40 платёж</div>
+                </div>
+            </td>
+            <td>791 324,25</td>
+            <td>7582,91</td>
+            <td>35 902,09</td>
+            <td>43 485</td>
+            <td>45 000</td>
+        </tr>
+        <tr>
+            <td>
+                <div>
+                    <div class='payment-date'>декабрь 2024</div>
+                    <div class="payment-cell">41 платёж</div>
+                </div>
+            </td>
+            <td>755 093,06</td>
+            <td>7253,81</td>
+            <td>36 231,19</td>
+            <td>43 485</td>
+            <td>45 000</td>
+        </tr>
+        <tr>
+            <td>
+                <div>
+                    <div class='payment-date'>январь 2025</div>
+                    <div class="payment-cell">42 платёж</div>
+                </div>
+            </td>
+            <td>718 529,75</td>
+            <td>6921,69</td>
+            <td>36 563,31</td>
+            <td>43 485</td>
+            <td>45 000</td>
+        </tr>
+        <tr>
+            <td>
+                <div>
+                    <div class='payment-date'>февраль 2025</div>
+                    <div class="payment-cell">43 платёж</div>
+                </div>
+            </td>
+            <td>681 631,27</td>
+            <td>6586,52</td>
+            <td>36 898,48</td>
+            <td>43 485</td>
+            <td>45 000</td>
+        </tr>
+        <tr>
+            <td>
+                <div>
+                    <div class='payment-date'>март 2025</div>
+                    <div class="payment-cell">44 платёж</div>
+                </div>
+            </td>
+            <td>644 394,56</td>
+            <td>6248,29</td>
+            <td>37 236,71</td>
+            <td>43 485</td>
+            <td>45 000</td>
+        </tr>
+        <tr>
+            <td>
+                <div>
+                    <div class='payment-date'>апрель 2025</div>
+                    <div class="payment-cell">45 платёж</div>
+                </div>
+            </td>
+            <td>606 816,51</td>
+            <td>5906,95</td>
+            <td>37 578,05</td>
+            <td>43 485</td>
+            <td>45 000</td>
+        </tr>
+        <tr>
+            <td>
+                <div>
+                    <div class='payment-date'>май 2025</div>
+                    <div class="payment-cell">46 платёж</div>
+                </div>
+            </td>
+            <td>568 893,99</td>
+            <td>5562,48</td>
+            <td>37 922,52</td>
+            <td>43 485</td>
+            <td>45 000</td>
+        </tr>
+        <tr>
+            <td>
+                <div>
+                    <div class='payment-date'>июнь 2025</div>
+                    <div class="payment-cell">47 платёж</div>
+                </div>
+            </td>
+            <td>530 623,85</td>
+            <td>5214,86</td>
+            <td>38 270,14</td>
+            <td>43 485</td>
+            <td>45 000</td>
+        </tr>
+        <tr>
+            <td>
+                <div>
+                    <div class='payment-date'>июль 2025</div>
+                    <div class="payment-cell">48 платёж</div>
+                </div>
+            </td>
+            <td>492 002,90</td>
+            <td>4864,05</td>
+            <td>38 620,95</td>
+            <td>43 485</td>
+            <td>45 000</td>
+        </tr>
+        <tr>
+            <td>
+                <div>
+                    <div class='payment-date'>август 2025</div>
+                    <div class="payment-cell">49 платёж</div>
+                </div>
+            </td>
+            <td>453 027,93</td>
+            <td>4510,03</td>
+            <td>38 974,97</td>
+            <td>43 485</td>
+            <td>38 000</td>
+            <td class="active-debt">7 000</td>
+        </tr>
+        <tr>
+            <td>
+                <div>
+                    <div class='payment-date'>сентябрь 2025</div>
+                    <div class="payment-cell">50 платёж</div>
+                </div>
+            </td>
+            <td>413 695,69</td>
+            <td>4152,76</td>
+            <td>39 332,24</td>
+            <td>43 485</td>
+            <td>45 000</td>
+        </tr>
+        <tr>
+            <td>
+                <div>
+                    <div class='payment-date'>октябрь 2025</div>
+                    <div class="payment-cell">51 платёж</div>
+                </div>
+            </td>
+            <td>374 002,90</td>
+            <td>3792,21</td>
+            <td>39 692,79</td>
+            <td>43 485</td>
+            <td>45 000</td>
+        </tr>
+        <tr>
+            <td>
+                <div>
+                    <div class='payment-date'>ноябрь 2025</div>
+                    <div class="payment-cell">52 платёж</div>
+                </div>
+            </td>
+            <td>333 946,26</td>
+            <td>3428,36</td>
+            <td>40 056,64</td>
+            <td>43 485</td>
+            <td>45 000</td>
+        </tr>
+        <tr>
+            <td>
+                <div>
+                    <div class='payment-date'>декабрь 2025</div>
+                    <div class="payment-cell">53 платёж</div>
+                </div>
+            </td>
+            <td>293 522,43</td>
+            <td>3061,17</td>
+            <td>40 423,83</td>
+            <td>43 485</td>
+            <td>45 000</td>
+        </tr>
+        <tr>
+            <td>
+                <div>
+                    <div class='payment-date'>январь 2026</div>
+                    <div class="payment-cell">54 платёж</div>
+                </div>
+            </td>
+            <td>252 728,05</td>
+            <td>2690,62</td>
+            <td>40 794,38</td>
+            <td>43 485</td>
+            <td>45 000</td>
+        </tr>
+        <tr>
+            <td>
+                <div>
+                    <div class='payment-date'>февраль 2026</div>
+                    <div class="payment-cell">55 платёж</div>
+                </div>
+            </td>
+            <td>211 559,72</td>
+            <td>2316,67</td>
+            <td>41 168,33</td>
+            <td>43 485</td>
+            <td>45 000</td>
+        </tr>
+        <tr>
+            <td>
+                <div>
+                    <div class='payment-date'>март 2026</div>
+                    <div class="payment-cell">56 платёж</div>
+                </div>
+            </td>
+            <td>170 014,02</td>
+            <td>1939,30</td>
+            <td>41 545,70</td>
+            <td>43 485</td>
+            <td>45 000</td>
+        </tr>
+        <tr>
+            <td>
+                <div>
+                    <div class='payment-date'>апрель 2026</div>
+                    <div class="payment-cell">57 платёж</div>
+                </div>
+            </td>
+            <td>128 087,48</td>
+            <td>1558,46</td>
+            <td>41 926,54</td>
+            <td>43 485</td>
+            <td>45 000</td>
+        </tr>
+        <tr>
+            <td>
+                <div>
+                    <div class='payment-date'>май 2026</div>
+                    <div class="payment-cell">58 платёж</div>
+                </div>
+            </td>
+            <td>85 776,62</td>
+            <td>1174,14</td>
+            <td>42 310,86</td>
+            <td>43 485</td>
+            <td>45 000</td>
+        </tr>
+        <tr>
+            <td>
+                <div>
+                    <div class='payment-date'>июнь 2026</div>
+                    <div class="payment-cell">59 платёж</div>
+                </div>
+            </td>
+            <td>43 077,91</td>
+            <td>786,29</td>
+            <td>42 698,71</td>
+            <td>43 485</td>
+            <td>45 000</td>
+        </tr>
+        <tr>
+            <td>
+                <div>
+                    <div class='payment-date'>июль 2026</div>
+                    <div class="payment-cell">60 платёж</div>
+                </div>
+            </td>
+            <td>0</td>
+            <td>394,88</td>
+            <td>43 090,12</td>
+            <td>43 485</td>
+            <td>45 000</td>
+        </tr>
+    </table>
+</body>
+
+</html>
