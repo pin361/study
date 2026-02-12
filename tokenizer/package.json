@@ -1,0 +1,19 @@
+{
+    "name": "tokenizer",
+    "description": "",
+    "version": "0.0.0",
+    "main": "dist/index.js",
+    "files": ["dist"],
+    "author": {
+        "email": "pin361@gmail.com",
+        "name": "ToHan"
+    },
+    "scripts": {
+        "build": "rm -rf ./dist && tsc",
+        "start": "npm run build && node ./dist",
+        "startWithPack": "cd ../packages/tester; npm run build; cd ../../tokenizer; ln -s ../packages/tester/dist ./tester; npm run start"
+    },
+    "dependencies": {
+        "tester": "file:///Users/antonsermyazhko/src/study/packages/tester/package/tester-0.0.1.tgz"
+    }
+}

@@ -1,0 +1,12 @@
+{
+  "compilerOptions": {
+    "outDir": "./dist/",
+    "noImplicitAny": true,
+    "declaration": false,
+    "allowJs": true,
+    "module": "nodenext",
+    "target": "esnext",
+    "moduleResolution": "nodenext"
+  },
+  "exclude": ["**/dist", "./node_modules"]
+}
