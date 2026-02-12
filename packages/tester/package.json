@@ -1,0 +1,16 @@
+{
+    "name": "tester",
+    "description": "Simple testing framework",
+    "version": "0.0.1",
+    "main": "dist/index.js",
+    "files": ["dist"],
+    "author": {
+        "email": "pin361@gmail.com",
+        "name": "ToHan"
+    },
+    "scripts": {
+        "build": "rm -rf ./dist && tsc",
+        "pack": "npm run build && rm -rf package && mkdir package && npm pack --pack-destination package",
+        "pub": "npm run build && rm -rf package && mkdir package && npm publish --dry-run"
+    }
+}
