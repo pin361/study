@@ -1,4 +1,4 @@
-export const CREDIT_DATA = [
+const CREDIT_DATA = [
   {
     paymentDate: new Date(2021, 7),
     loanBalance: 1974848.33,

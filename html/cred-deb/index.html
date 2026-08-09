@@ -68,14 +68,64 @@
             };
         })();
 
+    // Local Ollama, qween2.5-coder:14b
+    function createLoanScheduleTable(data) {
+        // Create the table element
+        const table = document.createElement('table');
+        table.border = '1';
+
+        // Create the header row
+        const headers = ['№', 'Дата платежа', 'Остаток займа', 'Платеж по процентам', 'Платеж по основному долгу', 'Общий платеж', 'Планируемый платеж'];
+        const headerRow = table.insertRow();
+        headers.forEach(headerText => {
+            const th = document.createElement('th');
+            th.textContent = headerText;
+            headerRow.appendChild(th);
+        });
+
+        // Function to format currency in Russian rubles
+        function formatCurrency(value) {
+            return new Intl.NumberFormat('ru-RU', { style: 'currency', currency: 'RUB' }).format(value);
+        }
+
+        // Create rows for the loan schedule data
+        data.forEach((rowData, rowIndex) => {
+            const row = table.insertRow();
+
+            // Add row number cell
+            const rowNumberCell = row.insertCell();
+            rowNumberCell.textContent = rowIndex + 1;
+
+            let index = 0;
+            Object.values(rowData).forEach(item => {
+                if (index === 0) {
+                    // Format paymentDate as "Month Year" in Russian
+                    const formattedDate = item.toLocaleString('ru-RU', { month: 'long', year: 'numeric' });
+                    const cell = row.insertCell();
+                    cell.textContent = formattedDate;
+                } else {
+                    // Format currency values
+                    const cell = row.insertCell();
+                    cell.textContent = formatCurrency(item);
+                }
+                index++;
+            });
+        });
+
+        // Append the table to the body or a specific element in your HTML
+        document.body.appendChild(table);
+    }
+
         document.addEventListener('DOMContentLoaded', () => {
-            CreditMarkerModule.markCreditRow();
+            createLoanScheduleTable(CREDIT_DATA);
+
+            //CreditMarkerModule.markCreditRow();
         });
     </script>
 </head>
 
 <body>
-    <table class="cred-table">
+    <!-- <table class="cred-table">
         <thead>
             <th class="head-cell">
                 <div>Дата</div>
@@ -880,7 +930,7 @@
             <td>43 485</td>
             <td>45 000</td>
         </tr>
-    </table>
+    </table> -->
 </body>
 
 </html>
