@@ -1,27 +1,18 @@
-type TTokenType = 'text' | 'link';
-
-interface TTextToken {
-    text: string;
-}
-
-interface TLinkToken {
-    name: string;
-    url: string;
-}
-
-interface IToken {
-    tokenType: TTokenType;
-    instance: TTextToken | TLinkToken;
-}
+import { EUrlType, IToken } from "./model";
 
 const createTextToken = (text: string): IToken => {
     return { tokenType: 'text', instance: { text } };
 }
 
 const createLinkToken = (name: string, url: string): IToken => {
-    return { tokenType: 'link', instance: { name, url } };
+    const urlType = url.match(/http[?:s]\/\//)?.length ? EUrlType.External : EUrlType.Inner;
+
+    return { tokenType: 'link', instance: { name, url, urlType } };
 }
 
+// [external url](http://some.url)
+// [inner url](/some/url)
+// [inner url](./some/url)
 export const parseTokens = (text: string): IToken[] => {
     const urlRegex = /((?<urlName>\[[^\]]+\])(?<url>\([^)]+\)))/gm;
     let lastIndex = 0;
