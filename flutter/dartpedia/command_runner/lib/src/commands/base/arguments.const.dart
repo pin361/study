@@ -1,0 +1,4 @@
+enum EOptionType {
+  Flag,
+  Option,
+}
