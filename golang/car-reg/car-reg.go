@@ -2,82 +2,52 @@ package main
 
 import (
 	"context"
-	"errors"
 	"log"
 	"os"
 	"os/signal"
-	"strconv"
 
 	"github.com/go-telegram/bot"
 	"github.com/go-telegram/bot/models"
+	"github.com/sashabaranov/go-openai"
+
+	aiconfig "car-reg/ai/config"
+	aihandler "car-reg/ai/handler"
+	"car-reg/envreader"
 )
 
-func readEnv(envName string) (string, error) {
-	result := os.Getenv(envName)
-
-	if result == "" {
-		return "", errors.New("Ошибка: Переменная окружения " + envName + "не задана")
-	}
-
-	return result, nil
-}
-
-func readToken() (string, error) {
-	const EnvBotToken = "TELEGRAM_BOT_TOKEN"
-
-	token, errToken := readEnv(EnvBotToken)
-	if errToken != nil {
-		return "", errToken
-	}
-
-	return token, nil
-}
-
-func readUserId() (int64, error) {
-	const EnvBotUserId = "TELEGRAM_BOT_USER_ID"
-
-	userIdStr, errUserid := readEnv(EnvBotUserId)
-	if errUserid != nil {
-		return -1, errUserid
-	}
-
-	var intUserId, errIntUserId = strconv.ParseInt(userIdStr, 10, 64)
-	if errIntUserId != nil {
-		return -1, errIntUserId
-	}
-
-	return intUserId, nil
-}
+// Глобальная переменная для клиента ИИ
+var aiClient *openai.Client
+var aiModelConfig = aiconfig.GetOllamaConfig()
 
 func main() {
 	// Создаем контекст, который умеет слушать сигналы завершения (Ctrl+C)
 	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt)
 	defer cancel()
 
-	token, errToken := readToken()
-	if errToken != nil {
+	carRegEnv := envreader.TCarRegEnv{}
+	err := carRegEnv.ReadEnv()
+
+	if err != nil {
 		return
 	}
 
-	userid, errUserid := readUserId()
-	if errUserid != nil {
-		return
-	}
+	// config openai
+	config := openai.DefaultConfig(aiModelConfig.Token)
+	config.BaseURL = aiModelConfig.BaseUrl
 
-	log.Printf("token=%v\n", token)
-	log.Printf("userid=%v\n", userid)
+	// connect Ollama
+	aiClient = openai.NewClientWithConfig(config)
 
-	ctx = context.WithValue(ctx, "userid", userid)
-
-	var userid1 = ctx.Value("userid")
-	log.Printf("userid1=%v\n", userid1)
+	// Setup context
+	ctx = context.WithValue(ctx, "userid", carRegEnv.Userid)
+	ctx = context.WithValue(ctx, "aimodel", aiModelConfig.BaseUrl)
 
 	// Настраиваем опции бота и вешаем главный обработчик сообщений
 	opts := []bot.Option{
 		bot.WithDefaultHandler(handler),
 	}
 
-	b, err := bot.New(token, opts...)
+	b, err := bot.New(carRegEnv.Token, opts...)
 	if err != nil {
 		log.Fatalf("Ошибка инициализации бота: %v", err)
 	}
@@ -89,27 +59,47 @@ func main() {
 }
 
 // handler срабатывает при каждом новом сообщении пользователя
-func handler(ctx context.Context, b *bot.Bot, update *models.Update) {
-	// Проверяем, что пришло именно текстовое сообщение
-	if update.Message == nil || update.Message.Text == "" {
+func handler(ctx context.Context, tgBot *bot.Bot, update *models.Update) {
+	if !validateRequest(ctx, update) {
 		return
 	}
 
-	// 2. userid
+	// Handle user propmpt in ai
+	replyText := aihandler.HandleUserPrompt(
+		ctx,
+		&aihandler.THandleUserPrompt{
+			AiClient:   aiClient,
+			Update:     update,
+			UserPrompt: update.Message.Text,
+			TgBot:      tgBot,
+		},
+	)
+
+	// Отправляем эхо-ответ обратно пользователю
+	_, errSendTgBot := tgBot.SendMessage(ctx, &bot.SendMessageParams{
+		ChatID: update.Message.Chat.ID,
+		Text:   replyText,
+	})
+
+	if errSendTgBot != nil {
+		log.Printf("Ошибка отправки сообщения: %v", errSendTgBot)
+	}
+}
+
+func validateRequest(ctx context.Context, update *models.Update) bool {
+	// Проверяем, что пришло именно текстовое сообщение
+	if update.Message == nil || update.Message.Text == "" {
+		return false
+	}
+
+	// Check user id
 	var userid = ctx.Value("userid").(int64)
 
 	if update.Message.From.ID != userid {
-		log.Printf("Попытка доступа от постороннего пользователя ID: %d", update.Message.From.ID)
-		return
+		log.Printf("Попытка доступа от постороннего пользователя ID: %d\n", update.Message.From.ID)
+
+		return false
 	}
 
-	// Отправляем эхо-ответ обратно пользователю
-	_, err := b.SendMessage(ctx, &bot.SendMessageParams{
-		ChatID: update.Message.Chat.ID,
-		Text:   "Вы написали: " + update.Message.Text,
-	})
-
-	if err != nil {
-		log.Printf("Ошибка отправки сообщения: %v", err)
-	}
+	return true
 }
