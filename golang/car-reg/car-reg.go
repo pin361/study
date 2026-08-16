@@ -37,10 +37,13 @@ func main() {
 
 	// connect Ollama
 	aiClient = openai.NewClientWithConfig(config)
+	if aiClient == nil {
+		log.Fatalf("Ошибка инициализации модели")
+	}
 
 	// Setup context
 	ctx = context.WithValue(ctx, "userid", carRegEnv.Userid)
-	ctx = context.WithValue(ctx, "aimodel", aiModelConfig.BaseUrl)
+	ctx = context.WithValue(ctx, "aimodel", aiModelConfig.Name)
 
 	// Настраиваем опции бота и вешаем главный обработчик сообщений
 	opts := []bot.Option{
