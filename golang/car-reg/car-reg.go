@@ -12,7 +12,9 @@ import (
 
 	aiconfig "car-reg/ai/config"
 	aihandler "car-reg/ai/handler"
+	"car-reg/db/sqlite"
 	"car-reg/envreader"
+	"fmt"
 )
 
 // Глобальная переменная для клиента ИИ
@@ -28,8 +30,14 @@ func main() {
 	err := carRegEnv.ReadEnv()
 
 	if err != nil {
+		fmt.Printf("%s", err)
 		return
 	}
+
+	// DB - SQLite
+	db := sqlite.Init()
+	ctx = context.WithValue(ctx, "db", db)
+	defer db.Close()
 
 	// config openai
 	config := openai.DefaultConfig(aiModelConfig.Token)
