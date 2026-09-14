@@ -2,11 +2,14 @@ package aihandler
 
 import (
 	"context"
+	"fmt"
 	"log"
 
 	"github.com/go-telegram/bot"
 	"github.com/go-telegram/bot/models"
 	"github.com/sashabaranov/go-openai"
+
+	tools "car-reg/ai/tools"
 )
 
 type THandleUserPrompt struct {
@@ -31,6 +34,10 @@ func HandleUserPrompt(ctx context.Context, opt *THandleUserPrompt) string {
 		openai.ChatCompletionRequest{
 			Model:    aiModelName,
 			Messages: GetChatMessages(opt.UserPrompt),
+			Tools: []openai.Tool{
+				tools.GetAddCarToGarageTool(),
+				tools.GetCarVisitTool(),
+			},
 		},
 	)
 
@@ -44,8 +51,35 @@ func HandleUserPrompt(ctx context.Context, opt *THandleUserPrompt) string {
 			Проверьте, запущена ли Ollama.
 		`
 	} else {
-		result = resp.Choices[0].Message.Content
+		// TODO tooling
+		// result = resp.Choices[0].Message.Content
+		HandleAIResponse(resp, ctx)
 	}
 
 	return result
+}
+
+func HandleAIResponse(resp openai.ChatCompletionResponse, ctx context.Context) string {
+	// 1. Extract the main message packet from the first choice slot
+	message := resp.Choices[0].Message
+
+	// 2. Check if the AI model decided to call a function/tool
+	if len(message.ToolCalls) == 0 {
+		fmt.Printf("AI directly replied with text: %s\n", message.Content)
+
+		return "waiting..."
+	}
+
+	// 3. Process the requested tool call
+	toolCall := message.ToolCalls[0]
+
+	switch toolCall.Function.Name {
+	case "add_car_2_garage":
+		return tools.AddCard2Garage(toolCall, ctx)
+
+	case "register_car_visit":
+		return tools.RegisterCarvisit(toolCall)
+	}
+
+	return "error"
 }
