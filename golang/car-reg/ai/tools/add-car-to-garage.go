@@ -1,6 +1,7 @@
 package tools
 
 import (
+	aiErrors "car-reg/ai/errors"
 	"car-reg/db/sqlite/repository"
 	"car-reg/model"
 	"car-reg/model/modelMappers"
@@ -50,7 +51,7 @@ func GetAddCarToGarageTool() openai.Tool {
 	}
 }
 
-func AddCard2Garage(toolCall openai.ToolCall, ctx context.Context) string {
+func AddCard2Garage(toolCall openai.ToolCall, ctx context.Context) (string, error) {
 	log.Printf("tool -> AddCard2Garage()\n")
 
 	// 4. Declare your target structure variable
@@ -61,7 +62,7 @@ func AddCard2Garage(toolCall openai.ToolCall, ctx context.Context) string {
 	if err != nil {
 		log.Printf("Failed to unmarshal AI tool arguments: %v", err)
 
-		return "error"
+		return "", aiErrors.ErrFailedUnmarshal
 	}
 
 	// 6. Data is now parsed and safe to use
@@ -73,26 +74,26 @@ func AddCard2Garage(toolCall openai.ToolCall, ctx context.Context) string {
 	fmt.Printf("VIN: %s\n", rawArgs.VIN)
 
 	// 7. Pass this intermediate object into your mapper function
-	domainModel, e := modelMappers.MapToDomainCardDetails(rawArgs)
+	domainModel, err := modelMappers.MapToDomainCardDetails(rawArgs)
 	// saveToDatabase(domainModel)
 
-	if e != nil {
-		fmt.Printf("%v\n", e)
+	if err != nil {
+		fmt.Printf("%v\n", err)
 
-		return e.Error()
+		return "", aiErrors.ErrMapToDomainModel
 	}
 
 	db := ctx.Value("db").(*sql.DB)
 	garageRepo := repository.NewGarageRepository(db)
-	id, e := garageRepo.SaveCar(ctx, domainModel)
+	id, err := garageRepo.SaveCar(ctx, domainModel)
 
-	if e != nil {
-		fmt.Printf("%v\n", e)
+	if err != nil {
+		fmt.Printf("%v\n", err)
 
-		return e.Error()
+		return "", err
 	} else {
 		fmt.Printf("DB saved to Garage table with ID=%d\n", id)
 	}
 
-	return "done"
+	return "done", nil
 }

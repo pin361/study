@@ -58,7 +58,7 @@ func main() {
 		bot.WithDefaultHandler(handler),
 	}
 
-	b, err := bot.New(carRegEnv.Token, opts...)
+	tgBot, err := bot.New(carRegEnv.Token, opts...)
 	if err != nil {
 		log.Fatalf("Ошибка инициализации бота: %v", err)
 	}
@@ -66,7 +66,7 @@ func main() {
 	log.Println("Робот-агент успешно запущен. Нажмите Ctrl+C для выхода.")
 
 	// Запускаем бесконечный цикл опроса серверов Telegram (Long Polling)
-	b.Start(ctx)
+	tgBot.Start(ctx)
 }
 
 // handler срабатывает при каждом новом сообщении пользователя
@@ -76,7 +76,7 @@ func handler(ctx context.Context, tgBot *bot.Bot, update *models.Update) {
 	}
 
 	// Handle user propmpt in ai
-	replyText := aihandler.HandleUserPrompt(
+	handlerReply := aihandler.HandleUserPrompt(
 		ctx,
 		&aihandler.THandleUserPrompt{
 			AiClient:   aiClient,
@@ -88,8 +88,9 @@ func handler(ctx context.Context, tgBot *bot.Bot, update *models.Update) {
 
 	// Отправляем эхо-ответ обратно пользователю
 	_, errSendTgBot := tgBot.SendMessage(ctx, &bot.SendMessageParams{
-		ChatID: update.Message.Chat.ID,
-		Text:   replyText,
+		ChatID:    update.Message.Chat.ID,
+		Text:      handlerReply.Text,
+		ParseMode: handlerReply.ParseMode,
 	})
 
 	if errSendTgBot != nil {

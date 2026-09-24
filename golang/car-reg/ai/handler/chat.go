@@ -4,7 +4,7 @@ import (
 	"github.com/sashabaranov/go-openai"
 )
 
-func GetChatMessages(userPrompt string) []openai.ChatCompletionMessage {
+func PrepareAiContext(userPrompt string) []openai.ChatCompletionMessage {
 	systemPrompt := getSystemPrompt()
 
 	return []openai.ChatCompletionMessage{
