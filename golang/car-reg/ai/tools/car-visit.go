@@ -18,8 +18,12 @@ func GetCarVisitTool() openai.Tool {
 	return openai.Tool{
 		Type: openai.ToolTypeFunction,
 		Function: &openai.FunctionDefinition{
-			Name:        "register_car_visit",
-			Description: "Find car in the garage by extracting car model or/and car factory. Registers found car service visit by extracting the visit date, task group and jobs list, cost value and currency.",
+			Name: string(RegisterVisit),
+			Description: `
+				1. Find car in the garage by extracting car model, car factory (if present), VIN code (if present).
+				2. Show found car to the user and ask accept found car.
+				3. Registers service visit of the found car by extracting the visit date, task group and jobs list,
+				cost value and currency.`,
 			Parameters: jsonschema.Definition{
 				Type: jsonschema.Object,
 				Properties: map[string]jsonschema.Definition{
@@ -34,6 +38,10 @@ func GetCarVisitTool() openai.Tool {
 					"car_model": {
 						Type:        jsonschema.String,
 						Description: "Model of the car.",
+					},
+					"vin": {
+						Type:        jsonschema.String,
+						Description: "VIN code of the car. If not defined - set to empty string.",
 					},
 					"task_group": {
 						Type:        jsonschema.String,
@@ -52,7 +60,7 @@ func GetCarVisitTool() openai.Tool {
 						Description: "Currency of user or local user currency if not defined",
 					},
 				},
-				Required: []string{"visit_date", "car_factory", "car_model", "task_group", "jobs_list"},
+				Required: []string{"visit_date", "car_factory", "car_model", "vin", "task_group", "jobs_list"},
 			},
 		},
 	}

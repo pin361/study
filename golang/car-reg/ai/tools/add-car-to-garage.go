@@ -19,7 +19,7 @@ func GetAddCarToGarageTool() openai.Tool {
 	return openai.Tool{
 		Type: openai.ToolTypeFunction,
 		Function: &openai.FunctionDefinition{
-			Name:        "add_car_2_garage",
+			Name:        string(Add2Garage),
 			Description: "Adding a car to the garage by extracting the car factory, car model, year of car manufacture, gas, car VIN number.",
 			Parameters: jsonschema.Definition{
 				Type: jsonschema.Object,

@@ -126,3 +126,45 @@ func (r *GarageRepository) GetCars(ctx context.Context) ([]domain.TGarageCar, er
 
 	return result, nil
 }
+
+func (r *GarageRepository) FindCar(ctx context.Context, car domain.TGarageCar) (domain.TGarageCar, error) {
+	var row *sql.Row
+	var query string
+
+	if car.VIN != "" {
+		query = `SELECT
+				factory, model, year_of_manufacture, gas, vin
+			FROM garage WHERE
+				LOWER(VIN)=LOWER(?)
+			LIMIT 1;`
+		row = r.db.QueryRowContext(ctx, query, car.VIN)
+	} else if car.CarModel != "" && car.CarFactory != "" {
+		query = `SELECT
+				factory, model, year_of_manufacture, gas, vin
+			FROM garage WHERE
+				LOWER(factory)=LOWER(?) AND
+				LOWER(model)=LOWER(?)
+			LIMIT 1;`
+		row = r.db.QueryRowContext(ctx, query, car.CarFactory, car.CarModel)
+	} else if car.CarModel != "" {
+		query = `SELECT
+				factory, model, year_of_manufacture, gas, vin
+			FROM garage WHERE
+				LOWER(model)=LOWER(?)
+			LIMIT 1;`
+		row = r.db.QueryRowContext(ctx, query, car.CarModel)
+	}
+
+	return scanGarageCarRow(row)
+}
+func scanGarageCarRow(row *sql.Row) (domain.TGarageCar, error) {
+	result := domain.TGarageCar{}
+
+	err := row.Scan(
+		&result.CarFactory, &result.CarModel,
+		&result.YearOfManufacture, &result.Gas,
+		&result.VIN,
+	)
+
+	return result, err
+}

@@ -3,7 +3,6 @@ package modelMappers
 import (
 	"car-reg/model"
 	"car-reg/model/domain"
-	"errors"
 	"strconv"
 	"time"
 )
@@ -12,7 +11,7 @@ func MapToDomainCardDetails(rawArgs model.TCarDetailsJson) (domain.TGarageCar, e
 	yearOfManufacture, e := strconv.Atoi(rawArgs.YearOfManufacture)
 
 	if e != nil {
-		return domain.TGarageCar{}, errors.New("Error parse 'YearOfManufacture': " + rawArgs.YearOfManufacture)
+		yearOfManufacture = -1
 	}
 
 	dateRegister := time.Now().Format(time.RFC3339)

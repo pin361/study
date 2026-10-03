@@ -85,6 +85,17 @@ func HandleAIResponse(
 			return model.THandlerReply{Text: "✅ Машина добавлена в гараж"}
 		}
 
+	case tools.FindCarInGarage:
+		{
+			car, err := tools.FindInGarage(toolCall, ctx)
+
+			if err != nil {
+				return model.THandlerReply{Text: err.Error()}
+			}
+
+			return car
+		}
+
 	case tools.RegisterVisit:
 		{
 			result := tools.RegisterCarvisit(toolCall)
@@ -94,7 +105,6 @@ func HandleAIResponse(
 
 	case tools.ShowGarage:
 		{
-			// TODO use ai to format result as a markdown table with cars!!!
 			cars, err := tools.ShowFromGarage(ctx)
 
 			if err != nil {
