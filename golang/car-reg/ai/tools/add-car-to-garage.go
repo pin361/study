@@ -75,7 +75,6 @@ func AddCard2Garage(toolCall openai.ToolCall, ctx context.Context) (string, erro
 
 	// 7. Pass this intermediate object into your mapper function
 	domainModel, err := modelMappers.MapToDomainCardDetails(rawArgs)
-	// saveToDatabase(domainModel)
 
 	if err != nil {
 		fmt.Printf("%v\n", err)
