@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>iframe SCP</title>
+    <!-- Add any CSS files here -->
+    <!-- <link rel="stylesheet" href="styles.css"> -->
+</head>
+<body>
+    <header>
+        tst 2 html -> fenixmed.ru in 0.5 sec...
+    </header>
+
+    <script nonce="NGINX_CSP_NONCE">
+        setTimeout(() => {
+            window.location = 'https://fenixmed.ru/';
+        }, 500);
+    </script>
+</body>
+</html>

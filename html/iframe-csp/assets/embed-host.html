@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>iframe SCP</title>
+</head>
+<body>
+    <header>
+        embed host
+    </header>
+    <iframe id="innerIframe" sandbox="allow-forms allow-scripts">
+    </iframe>
+
+    <script nonce="NGINX_CSP_NONCE">
+        const expectedId = new URLSearchParams(window.location.search).get('id');
+
+        window.addEventListener('message', (event) => {
+            if (event.origin !== window.location.origin) {
+                return;
+            }
+
+            if (!expectedId || event.data?.id !== expectedId) {
+                return;
+            }
+
+            if (event.data?.type === 'RENDER_HTML') {
+                const innerFrame = document.getElementById('innerIframe');
+                //
+                // Here we need sign <script> with nonce!!!
+                //
+                innerFrame.srcdoc = event.data.html;
+            }
+        });
+
+        // Tell the parent page this specific iframe instance is ready
+        if (expectedId && window.parent !== window) {
+            window.parent.postMessage(
+                {
+                    type: 'IFRAME_READY',
+                    id: expectedId,
+                    nonce: document.scripts[0].nonce,
+                },
+                window.location.origin
+            );
+        }
+    </script>
+</body>
+</html>

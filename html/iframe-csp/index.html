@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>iframe SCP</title>
+    <!-- Add any CSS files here -->
+    <!-- <link rel="stylesheet" href="styles.css"> -->
+</head>
+<body>
+    <header>
+        iframe SCP
+    </header>
+    <iframe id="testIframe">
+    </iframe>
+
+    <script nonce="NGINX_CSP_NONCE">
+        // Riteil
+        //  CSP main: frame-ancestors 'self' https://*.psbank.ru/;
+        //
+
+        // Solution 0
+        //
+        // nginx: frame-src *; src-form: *;
+
+        /* Solution 1
+        //
+        // 0. nginx: CSP rules for page-*.html pages
+        // 1. Server:
+        //      - for each client 3DS request save page-<unique-id>.html on the server
+        //      - pass page-<unique-id>.html name to the client
+        // 2. Client: receive html-page name -> open it using iframe.src
+        //
+        window.addEventListener('DOMContentLoaded', async () => {
+            const testIframeElement = document.getElementById('testIframe');
+
+            const postfixes = ['1', '2', '3', 'abcfd']
+
+            let idx = 0;
+            const loadPage = () => {
+                testIframeElement.src = `/assets/tst-${postfixes[idx % postfixes.length]}.html`;
+
+                testIframeElement.ownerDocument.addEventListener('DOMContentLoaded', () => {
+                    setTimeout(() => {
+                        loadPage(idx++);
+                    }, 3000);
+                });
+            };
+
+            loadPage();
+        });
+        */
+
+        // Solution 2
+        //
+        // 0. nginx: CSP rules for static resource embed-host.html
+        // 1. Server: nothing changes
+        // 2. Client:
+        //      - load embed-host.html into iframe.src and listen IFRAME_READY message
+        //      - post 3ds-html-content to the inner iframe
+        //      - embed-host:
+        //          - get 3ds-html-content
+        //          - ! sign with it's own nonce-attr !
+        //          - embed signed 3ds-html-content into inner iframe
+        //          - after 3ds finished, embed-host post 3DS_FINISHED message
+        //      - parent:
+        //          - get 3DS_FINISHED and redirect to the status page
+        //
+        const getTstHtml = (innerNonce) => `
+            <!DOCTYPE html>
+            <html lang="en">
+            <head>
+                <meta charset="UTF-8">
+                <meta name="viewport" content="width=device-width, initial-scale=1.0">
+                <title>iframe SCP</title>
+                <!-- Add any CSS files here -->
+                <!-- <link rel="stylesheet" href="styles.css"> -->
+            </head>
+            <body>
+                <header>
+                    tst 1 html -> fenixmed.ru in 0.5 sec...
+                </header>
+
+                <form id="form3ds" action="http://localhost:8081/mock-bank-3ds" method="post">
+                </form>
+
+                <script nonce="${innerNonce}">
+                    setTimeout(() => {
+                        // window.location = 'https://example.com';
+                        document.getElementById('form3ds').submit();
+                    }, 2000);
+                <\/script>
+            </body>
+            </html>
+        `;
+    
+        async function loadHtmlIntoIsolatedIframe(rawHtmlFromServer) {
+            const iframe = document.getElementById('testIframe');
+
+            const uniqueId = crypto.randomUUID();
+
+            const onMessage = (event) => {
+                if (event.origin !== window.location.origin) {
+                    return;
+                }
+
+                const { data } = event;
+
+                if (data?.type === 'IFRAME_READY' && data?.id === uniqueId) {
+                    window.removeEventListener('message', onMessage);
+
+                    iframe.contentWindow.postMessage(
+                        {
+                            type: 'RENDER_HTML',
+                            id: uniqueId,
+                            html: getTstHtml(data.nonce),
+                        },
+                        window.location.origin
+                    );
+                }
+            };
+
+            window.addEventListener('message', onMessage);
+
+            // Load the wrapper iframe with the uniqueId in the URL
+            iframe.src = `/assets/embed-host.html?id=${encodeURIComponent(uniqueId)}`;
+        }
+
+        loadHtmlIntoIsolatedIframe();
+
+    </script>
+</body>
+</html>
